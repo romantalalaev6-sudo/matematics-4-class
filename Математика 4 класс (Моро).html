@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Математика. 4 класс. Часть 1 — Интерактивный справочник и тренажёр</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение шрифтов: Inter для четкого текста и Caveat/Bad Script для рукописных пометок -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bad+Script&display=swap" rel="stylesheet">
+    <!-- Иконки Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Классический фон школьной тетради в клетку */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            background-image: 
+                linear-gradient(to right, rgba(59, 130, 246, 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(59, 130, 246, 0.12) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #1e293b;
+        }
+
+        /* Красная поля тетради на больших экранах */
+        @media (min-width: 1024px) {
+            .notebook-margin {
+                border-right: 2px solid rgba(239, 68, 68, 0.35);
+            }
+        }
+
+        .handwritten {
+            font-family: 'Bad Script', cursive;
+        }
+
+        /* Плавные переходы и тени в стиле бумажных карточек */
+        .paper-card {
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 4px 15px -3px rgba(15, 23, 42, 0.07), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Стили для скроллбара */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Анимация появления */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Верхняя шапка в стиле обложки учебника «Школа России» -->
+    <header class="bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg bg-blue-800/50 hover:bg-blue-800 focus:outline-none">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+                <div class="bg-amber-400 text-blue-950 font-extrabold px-2.5 py-1 rounded-lg text-sm tracking-wider uppercase shadow-sm hidden sm:block">
+                    Школа России
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold leading-tight">Математика • 4 класс (Часть 1)</h1>
+                    <p class="text-xs text-blue-100 hidden sm:block">Интерактивный справочник и тренажёр по учебнику М. И. Моро и др.</p>
+                </div>
+            </div>
+
+            <!-- Быстрые кнопки режимов в шапке -->
+            <div class="flex items-center space-x-2">
+                <button onclick="navigateTo('trainers')" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow transition flex items-center space-x-1.5">
+                    <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+                    <span>Тренажёры</span>
+                </button>
+                <button onclick="navigateTo('memo')" class="bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow transition flex items-center space-x-1.5">
+                    <i data-lucide="bookmark" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Памятки</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер: Боковое оглавление + Рабочая тетрадь -->
+    <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+
+        <!-- Боковая навигация (Оглавление учебника) -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-20 w-72 bg-white/95 backdrop-blur border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:block transition-transform duration-200 ease-in-out overflow-y-auto pt-16 lg:pt-4 pb-8 notebook-margin">
+            <div class="px-4 mb-4 flex items-center justify-between lg:hidden">
+                <span class="font-bold text-slate-700">Оглавление учебника</span>
+                <button id="close-sidebar-btn" class="p-1.5 text-slate-500 hover:text-slate-800 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="px-3 space-y-1">
+                <div class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">Разделы учебника</div>
+                
+                <button onclick="navigateTo('sec1')" id="nav-sec1" class="nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex items-start space-x-2.5 transition">
+                    <span class="bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-md text-xs mt-0.5">1</span>
+                    <span>Числа от 1 до 1 000</span>
+                </button>
+
+                <button onclick="navigateTo('sec2')" id="nav-sec2" class="nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex items-start space-x-2.5 transition">
+                    <span class="bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-md text-xs mt-0.5">2</span>
+                    <span>Числа, которые больше 1 000</span>
+                </button>
+
+                <button onclick="navigateTo('sec3')" id="nav-sec3" class="nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex items-start space-x-2.5 transition">
+                    <span class="bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-md text-xs mt-0.5">3</span>
+                    <span>Величины</span>
+                </button>
+
+                <button onclick="navigateTo('sec4')" id="nav-sec4" class="nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex items-start space-x-2.5 transition">
+                    <span class="bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-md text-xs mt-0.5">4</span>
+                    <span>Сложение и вычитание</span>
+                </button>
+
+                <button onclick="navigateTo('sec5')" id="nav-sec5" class="nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex items-start space-x-2.5 transition">
+                    <span class="bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-md text-xs mt-0.5">5</span>
+                    <span>Умножение и деление на однозначное число</span>
+                </button>
+
+                <div class="my-3 border-t border-slate-200"></div>
+                <div class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">Помощник ученика</div>
+
+                <button onclick="navigateTo('fixes')" id="nav-fixes" class="nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex items-center space-x-2.5 transition">
+                    <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                    <span>Пошаговые разборы («Фиксы»)</span>
+                </button>
+
+                <button onclick="navigateTo('memo')" id="nav-memo" class="nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex items-center space-x-2.5 transition">
+                    <i data-lucide="book-open" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+                    <span>Справочный материал (Памятки)</span>
+                </button>
+
+                <div class="my-3 border-t border-slate-200"></div>
+                <div class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600">Практика и игры</div>
+
+                <button onclick="navigateTo('trainers')" id="nav-trainers" class="nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex items-center space-x-2.5 transition">
+                    <i data-lucide="calculator" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                    <span>Все тренажёры и игры</span>
+                </button>
+
+                <button onclick="navigateTo('test')" id="nav-test" class="nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex items-center space-x-2.5 transition">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                    <span>Тест «Проверим себя»</span>
+                </button>
+            </div>
+
+            <!-- Карточка-наклейка внизу меню -->
+            <div class="mx-4 mt-6 p-3.5 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-900">
+                <p class="font-bold mb-1 flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Совет отличника:
+                </p>
+                <p class="leading-relaxed">Сначала прочитай правило в разделе или памятке, а затем закрепи его на тренажёре!</p>
+            </div>
+        </aside>
+
+        <!-- Затемнение фона для мобильного меню -->
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/40 z-10 hidden lg:hidden"></div>
+
+        <!-- Основная рабочая область -->
+        <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+            <!-- Контент рендерится динамически через JS -->
+        </main>
+    </div>
+
+    <!-- Уведомление (вместо alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg flex items-center space-x-2.5 text-sm font-medium">
+            <i data-lucide="info" class="w-5 h-5 text-amber-400"></i>
+            <span id="toast-message">Сообщение</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // ДАННЫЕ УЧЕБНИКА И КОНТЕНТ РАЗДЕЛОВ
+        // ==========================================
+
+        const SECTIONS_DATA = {
+            sec1: {
+                badge: "Раздел 1 • с. 4–21",
+                title: "Числа от 1 до 1 000 (Повторение)",
+                subtitle: "Нумерация, четыре арифметических действия, порядок действий и столбчатые диаграммы.",
+                cards: [
+                    {
+                        title: "1. Нумерация трёхзначных чисел",
+                        icon: "hash",
+                        color: "blue",
+                        content: `
+                            <p class="mb-3 text-slate-700">В записи трёхзначного числа первая цифра справа обозначает <strong>единицы (I разряд)</strong>, вторая — <strong>десятки (II разряд)</strong>, третья — <strong>сотни (III разряд)</strong>.</p>
+                            <div class="overflow-x-auto my-3">
+                                <table class="w-full text-center border-collapse border border-slate-300 rounded-lg overflow-hidden text-sm">
+                                    <thead class="bg-blue-50 text-blue-900 font-bold">
+                                        <tr>
+                                            <th class="border border-slate-300 p-2">III разряд (Сотни)</th>
+                                            <th class="border border-slate-300 p-2">II разряд (Десятки)</th>
+                                            <th class="border border-slate-300 p-2">I разряд (Единицы)</th>
+                                            <th class="border border-slate-300 p-2 bg-amber-50 text-amber-900">Число</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white">
+                                        <tr>
+                                            <td class="border border-slate-300 p-2 font-mono text-lg">7</td>
+                                            <td class="border border-slate-300 p-2 font-mono text-lg">4</td>
+                                            <td class="border border-slate-300 p-2 font-mono text-lg">5</td>
+                                            <td class="border border-slate-300 p-2 font-bold text-blue-700">745 = 700 + 40 + 5</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="border border-slate-300 p-2 font-mono text-lg">3</td>
+                                            <td class="border border-slate-300 p-2 font-mono text-lg">0</td>
+                                            <td class="border border-slate-300 p-2 font-mono text-lg">9</td>
+                                            <td class="border border-slate-300 p-2 font-bold text-blue-700">309 = 300 + 9</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200 text-sm">
+                                <strong>Запомни:</strong> 10 единиц = 1 десяток; 10 десятков = 1 сотня; 10 сотен = 1 тысяча (1 000).
+                            </div>
+                        `
+                    },
+                    {
+                        title: "2. Порядок выполнения действий",
+                        icon: "list-ordered",
+                        color: "emerald",
+                        content: `
+                            <ol class="list-decimal list-inside space-y-2 text-slate-700 mb-3">
+                                <li>Сначала выполняются действия <strong>в скобках</strong>.</li>
+                                <li>Затем по порядку слева направо выполняются <strong>умножение (·) и деление (:)</strong>.</li>
+                                <li>После этого по порядку слева направо выполняются <strong>сложение (+) и вычитание (–)</strong>.</li>
+                            </ol>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 font-mono text-sm sm:text-base text-center">
+                                <span class="text-slate-500 text-xs block mb-1">Пример из учебника:</span>
+                                480 : (48 - 40) + 12 · 3 = <span class="text-rose-600 font-bold">96</span>
+                                <div class="text-xs text-slate-500 mt-1">1) 48 - 40 = 8 &nbsp;|&nbsp; 2) 480 : 8 = 60 &nbsp;|&nbsp; 3) 12 · 3 = 36 &nbsp;|&nbsp; 4) 60 + 36 = 96</div>
+                            </div>
+                            <div class="mt-3">
+                                <button onclick="navigateTo('trainers', 'order')" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1">
+                                    <span>Потренироваться в тренажёре «Порядок действий»</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        `
+                    },
+                    {
+                        title: "3. Столбчатые диаграммы (с. 16–17)",
+                        icon: "bar-chart-3",
+                        color: "amber",
+                        content: `
+                            <p class="text-slate-700 mb-3"><strong>Столбчатая диаграмма</strong> — это способ наглядного изображения чисел с помощью столбиков разной высоты. Обязательно смотри на <strong>масштаб</strong> (сколько единиц в 1 клетке).</p>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200">
+                                <div class="text-xs font-bold text-slate-500 mb-2">Пример: Масса животных (1 деление = 10 кг)</div>
+                                <div class="flex items-end space-x-6 h-32 pt-4 px-4 border-b-2 border-l-2 border-slate-400">
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-xs font-bold text-blue-700 mb-1">40 кг</span>
+                                        <div class="w-10 bg-blue-500 rounded-t-md h-16"></div>
+                                        <span class="text-xs mt-1 font-medium">Волк</span>
+                                    </div>
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-xs font-bold text-emerald-700 mb-1">60 кг</span>
+                                        <div class="w-10 bg-emerald-500 rounded-t-md h-24"></div>
+                                        <span class="text-xs mt-1 font-medium">Баран</span>
+                                    </div>
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-xs font-bold text-amber-700 mb-1">20 кг</span>
+                                        <div class="w-10 bg-amber-500 rounded-t-md h-8"></div>
+                                        <span class="text-xs mt-1 font-medium">Собака</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            sec2: {
+                badge: "Раздел 2 • с. 22–35",
+                title: "Числа, которые больше 1 000. Нумерация",
+                subtitle: "Классы и разряды многозначных чисел, сравнение, увеличение и уменьшение в 10, 100, 1 000 раз.",
+                cards: [
+                    {
+                        title: "1. Таблица классов и разрядов (с. 22–23)",
+                        icon: "table",
+                        color: "indigo",
+                        content: `
+                            <p class="text-slate-700 mb-3">Многозначные числа разбивают на <strong>классы</strong> справа налево по 3 цифры в каждом. В каждом классе три разряда: единицы, десятки, сотни.</p>
+                            <div class="overflow-x-auto my-3">
+                                <table class="w-full text-center border-collapse border border-slate-300 text-xs sm:text-sm">
+                                    <thead>
+                                        <tr class="bg-indigo-600 text-white">
+                                            <th colspan="3" class="border border-indigo-400 p-1.5">IV класс — Миллиарды</th>
+                                            <th colspan="3" class="border border-indigo-400 p-1.5">III класс — Миллионы</th>
+                                            <th colspan="3" class="border border-indigo-400 p-1.5">II класс — Тысячи</th>
+                                            <th colspan="3" class="border border-indigo-400 p-1.5">I класс — Единицы</th>
+                                        </tr>
+                                        <tr class="bg-indigo-50 text-indigo-950 font-semibold">
+                                            <th class="border border-slate-300 p-1">Сот.</th><th class="border border-slate-300 p-1">Дес.</th><th class="border border-slate-300 p-1">Ед.</th>
+                                            <th class="border border-slate-300 p-1">Сот.</th><th class="border border-slate-300 p-1">Дес.</th><th class="border border-slate-300 p-1">Ед.</th>
+                                            <th class="border border-slate-300 p-1">Сот.</th><th class="border border-slate-300 p-1">Дес.</th><th class="border border-slate-300 p-1">Ед.</th>
+                                            <th class="border border-slate-300 p-1">Сот.</th><th class="border border-slate-300 p-1">Дес.</th><th class="border border-slate-300 p-1">Ед.</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white font-mono text-base">
+                                        <tr>
+                                            <td class="border border-slate-300 p-1.5 text-slate-300">0</td>
+                                            <td class="border border-slate-300 p-1.5 text-slate-300">0</td>
+                                            <td class="border border-slate-300 p-1.5 text-slate-300">0</td>
+                                            <td class="border border-slate-300 p-1.5 text-slate-300">0</td>
+                                            <td class="border border-slate-300 p-1.5 font-bold text-rose-600">2</td>
+                                            <td class="border border-slate-300 p-1.5 font-bold text-rose-600">5</td>
+                                            <td class="border border-slate-300 p-1.5 font-bold text-blue-600">4</td>
+                                            <td class="border border-slate-300 p-1.5 font-bold text-blue-600">0</td>
+                                            <td class="border border-slate-300 p-1.5 font-bold text-blue-600">8</td>
+                                            <td class="border border-slate-300 p-1.5 font-bold text-emerald-700">1</td>
+                                            <td class="border border-slate-300 p-1.5 font-bold text-emerald-700">9</td>
+                                            <td class="border border-slate-300 p-1.5 font-bold text-emerald-700">0</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="text-sm bg-indigo-50 p-3 rounded-xl border border-indigo-200">
+                                <strong>Читаем число:</strong> <span class="text-rose-600 font-bold">25</span> миллионов <span class="text-blue-600 font-bold">408</span> тысяч <span class="text-emerald-700 font-bold">190</span> (слово «единиц» не произносим).
+                            </p>
+                        `
+                    },
+                    {
+                        title: "2. Сравнение многозначных чисел (с. 27)",
+                        icon: "scale",
+                        color: "blue",
+                        content: `
+                            <ul class="space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li class="flex items-start gap-2">
+                                    <span class="bg-blue-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shrink-0 mt-0.5">1</span>
+                                    <span><strong>По количеству цифр:</strong> больше то число, в котором цифр больше (например: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">10 000 > 9 999</code>, так как 5 цифр больше 4).</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="bg-blue-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shrink-0 mt-0.5">2</span>
+                                    <span><strong>Поразрядно слева направо:</strong> если цифр поровну, сравниваем начиная с высшего разряда (например: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">54 812 > 54 799</code>, так как 8 сотен > 7 сотен).</span>
+                                </li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "3. Увеличение и уменьшение в 10, 100, 1 000 раз (с. 28)",
+                        icon: "arrow-up-right",
+                        color: "emerald",
+                        content: `
+                            <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                                <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl">
+                                    <div class="font-bold text-emerald-900 mb-1">Чтобы УВЕЛИЧИТЬ число в 10, 100, 1 000 раз:</div>
+                                    <p class="text-emerald-800">нужно приписать к нему справа соответственно <strong>1, 2 или 3 нуля</strong>.</p>
+                                    <div class="mt-2 font-mono text-xs bg-white p-2 rounded border border-emerald-100">
+                                        45 · 10 = 450<br>45 · 100 = 4 500<br>45 · 1 000 = 45 000
+                                    </div>
+                                </div>
+                                <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl">
+                                    <div class="font-bold text-rose-900 mb-1">Чтобы УМЕНЬШИТЬ число в 10, 100, 1 000 раз:</div>
+                                    <p class="text-rose-800">нужно отбросить в его записи справа соответственно <strong>1, 2 или 3 нуля</strong>.</p>
+                                    <div class="mt-2 font-mono text-xs bg-white p-2 rounded border border-rose-100">
+                                        32 000 : 10 = 3 200<br>32 000 : 100 = 320<br>32 000 : 1 000 = 32
+                                    </div>
+                                </div>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            sec3: {
+                badge: "Раздел 3 • с. 36–59",
+                title: "Величины",
+                subtitle: "Единицы длины, площади, массы, времени и измерение площади с помощью палетки.",
+                cards: [
+                    {
+                        title: "1. Единицы длины и массы (с. 36–38, 45–46)",
+                        icon: "ruler",
+                        color: "amber",
+                        content: `
+                            <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                                <div class="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200">
+                                    <h4 class="font-bold text-amber-950 mb-2 flex items-center gap-1.5"><i data-lucide="move-horizontal" class="w-4 h-4"></i> Единицы длины</h4>
+                                    <ul class="space-y-1 font-mono text-slate-800">
+                                        <li>1 км = 1 000 м</li>
+                                        <li>1 м = 10 дм = 100 см</li>
+                                        <li>1 дм = 10 см = 100 мм</li>
+                                        <li>1 см = 10 мм</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-sky-50/70 p-3.5 rounded-xl border border-sky-200">
+                                    <h4 class="font-bold text-sky-950 mb-2 flex items-center gap-1.5"><i data-lucide="weight" class="w-4 h-4"></i> Единицы массы</h4>
+                                    <ul class="space-y-1 font-mono text-slate-800">
+                                        <li>1 т = 1 000 кг</li>
+                                        <li>1 т = 10 ц</li>
+                                        <li>1 ц = 100 кг</li>
+                                        <li>1 кг = 1 000 г</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        `
+                    },
+                    {
+                        title: "2. Единицы площади (с. 39–42)",
+                        icon: "grid",
+                        color: "indigo",
+                        content: `
+                            <p class="text-sm text-slate-700 mb-2">При переходе к соседней единице площади числа изменяются в <strong>100 раз</strong> (кроме гектара и квадратного километра)!</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-xs sm:text-sm">
+                                <div class="p-2.5 bg-indigo-50 rounded-lg border border-indigo-200"><strong>1 км²</strong> = 1 000 000 м²</div>
+                                <div class="p-2.5 bg-indigo-50 rounded-lg border border-indigo-200"><strong>1 м²</strong> = 100 дм²</div>
+                                <div class="p-2.5 bg-indigo-50 rounded-lg border border-indigo-200"><strong>1 дм²</strong> = 100 см²</div>
+                                <div class="p-2.5 bg-indigo-50 rounded-lg border border-indigo-200"><strong>1 см²</strong> = 100 мм²</div>
+                                <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200"><strong>1 а (сотка)</strong> = 100 м²</div>
+                                <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200"><strong>1 га</strong> = 10 000 м² = 100 а</div>
+                            </div>
+                            <div class="mt-3">
+                                <button onclick="navigateTo('trainers', 'paletka')" class="text-sm font-semibold text-indigo-700 hover:text-indigo-900 flex items-center gap-1">
+                                    <span>Открыть интерактивную Палетку (с. 43)</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        `
+                    },
+                    {
+                        title: "3. Единицы времени (с. 47–52)",
+                        icon: "clock",
+                        color: "rose",
+                        content: `
+                            <div class="bg-rose-50/70 p-3.5 rounded-xl border border-rose-200 text-sm">
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono mb-2">
+                                    <div><strong>1 век</strong> = 100 лет</div>
+                                    <div><strong>1 год</strong> = 12 мес.</div>
+                                    <div><strong>1 год</strong> = 365 (366) сут.</div>
+                                    <div><strong>1 сут.</strong> = 24 ч</div>
+                                    <div><strong>1 ч</strong> = 60 мин</div>
+                                    <div><strong>1 мин</strong> = 60 с</div>
+                                </div>
+                                <p class="text-xs text-rose-900 mt-2"><strong>Начало и конец века:</strong> 1901–2000 гг. — XX век; 2001–2100 гг. — XXI век.</p>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            sec4: {
+                badge: "Раздел 4 • с. 60–75",
+                title: "Сложение и вычитание",
+                subtitle: "Письменные приёмы вычислений, действия с величинами и нахождение неизвестных компонентов.",
+                cards: [
+                    {
+                        title: "1. Алгоритм письменного сложения и вычитания (с. 60)",
+                        icon: "plus-circle",
+                        color: "blue",
+                        content: `
+                            <p class="text-sm text-slate-700 mb-3">Многозначные числа складывают и вычитают в столбик так же, как и трёхзначные: <strong>единицы под единицами, десятки под десятками, сотни под сотнями</strong>.</p>
+                            <div class="grid sm:grid-cols-2 gap-4 font-mono text-sm">
+                                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                    <div class="text-xs text-slate-500 mb-1 font-sans">Сложение с переходом через разряд:</div>
+                                    <pre class="leading-tight text-base">  <span class="text-rose-500 text-xs">1 1</span>
+  34 785
++ 12 453
+────────
+  47 238</pre>
+                                </div>
+                                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                    <div class="text-xs text-slate-500 mb-1 font-sans">Вычитание из круглого числа:</div>
+                                    <pre class="leading-tight text-base">  <span class="text-rose-500 text-xs">• 9 9 10</span>
+  60 000
+- 24 385
+────────
+  35 615</pre>
+                                </div>
+                            </div>
+                        `
+                    },
+                    {
+                        title: "2. Нахождение неизвестного слагаемого, уменьшаемого, вычитаемого (с. 62–63)",
+                        icon: "help-circle",
+                        color: "emerald",
+                        content: `
+                            <div class="space-y-2.5 text-sm">
+                                <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+                                    <strong>Неизвестное слагаемое:</strong> чтобы найти неизвестное слагаемое, надо из суммы вычесть известное слагаемое.<br>
+                                    <span class="font-mono text-emerald-900">x + 340 = 800 → x = 800 - 340 → x = 460</span>
+                                </div>
+                                <div class="p-3 bg-blue-50 rounded-xl border border-blue-200">
+                                    <strong>Неизвестное уменьшаемое:</strong> чтобы найти неизвестное уменьшаемое, надо к разности прибавить вычитаемое.<br>
+                                    <span class="font-mono text-blue-900">x - 250 = 410 → x = 410 + 250 → x = 660</span>
+                                </div>
+                                <div class="p-3 bg-amber-50 rounded-xl border border-amber-200">
+                                    <strong>Неизвестное вычитаемое:</strong> чтобы найти неизвестное вычитаемое, надо из уменьшаемого вычесть разность.<br>
+                                    <span class="font-mono text-amber-900">900 - x = 320 → x = 900 - 320 → x = 580</span>
+                                </div>
+                            </div>
+                        `
+                    },
+                    {
+                        title: "3. Сложение и вычитание величин (с. 67)",
+                        icon: "sliders",
+                        color: "indigo",
+                        content: `
+                            <p class="text-sm text-slate-700 mb-2"><strong>Правило:</strong> Заменяем крупные единицы мелкими, выполняем действие как с обычными числами, а затем снова переводим в крупные единицы.</p>
+                            <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 font-mono text-xs sm:text-sm">
+                                12 км 045 м - 8 км 390 м = 12 045 м - 8 390 м = 3 655 м = <strong>3 км 655 м</strong>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            sec5: {
+                badge: "Раздел 5 • с. 76–97",
+                title: "Умножение и деление на однозначное число",
+                subtitle: "Свойства умножения, умножение и деление чисел с нулями, доли и дроби.",
+                cards: [
+                    {
+                        title: "1. Свойства умножения (с. 76)",
+                        icon: "sparkles",
+                        color: "blue",
+                        content: `
+                            <ul class="space-y-2 text-sm text-slate-700">
+                                <li><strong>Переместительное свойство:</strong> <code class="bg-blue-50 px-1.5 py-0.5 rounded font-bold text-blue-900">a · b = b · a</code> (От перестановки множителей произведение не меняется).</li>
+                                <li><strong>Сочетательное свойство:</strong> <code class="bg-blue-50 px-1.5 py-0.5 rounded font-bold text-blue-900">(a · b) · c = a · (b · c)</code> (Два соседних множителя можно заменить их произведением).</li>
+                                <li><strong>Умножение на 0 и 1:</strong> <code class="bg-blue-50 px-1.5 py-0.5 rounded font-bold text-blue-900">a · 1 = a</code>, <code class="bg-blue-50 px-1.5 py-0.5 rounded font-bold text-blue-900">a · 0 = 0</code>. На 0 делить нельзя!</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: "2. Умножение и деление чисел, оканчивающихся нулями (с. 79, 85)",
+                        icon: "x-circle",
+                        color: "amber",
+                        content: `
+                            <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                                <div class="p-3 bg-amber-50 rounded-xl border border-amber-200">
+                                    <div class="font-bold text-amber-950 mb-1">Умножение в столбик:</div>
+                                    <p class="text-xs text-slate-700 mb-2">Второй множитель записываем под первой цифрой справа, отличной от нуля. Нули сносим в ответ.</p>
+                                    <pre class="font-mono bg-white p-2 rounded border border-amber-100 text-xs">  24 300
+×     4
+────────
+  97 200</pre>
+                                </div>
+                                <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+                                    <div class="font-bold text-emerald-950 mb-1">Нули в частном при делении:</div>
+                                    <p class="text-xs text-slate-700 mb-2">Если при сносе следующей цифры делимого образовалось число меньше делителя, в частное ставим <strong>0</strong>!</p>
+                                    <div class="font-mono bg-white p-2 rounded border border-emerald-100 text-xs">
+                                        2 418 : 6 = <strong>403</strong><br>
+                                        (1 десяток не делится на 6 → пишем 0 в разряд десятков частного)
+                                    </div>
+                                </div>
+                            </div>
+                        `
+                    },
+                    {
+                        title: "3. Доли и дроби (с. 92–95)",
+                        icon: "pie-chart",
+                        color: "rose",
+                        content: `
+                            <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                                <div class="p-3.5 bg-rose-50 rounded-xl border border-rose-200">
+                                    <div class="font-bold text-rose-900 mb-1">Нахождение ДОЛИ от числа:</div>
+                                    <p class="text-slate-700 mb-1">Чтобы найти долю числа, нужно число <strong>разделить</strong> на количество долей.</p>
+                                    <div class="font-mono text-xs bg-white p-2 rounded">Найти 1/5 от 60 см:<br>60 : 5 = <strong>12 см</strong></div>
+                                </div>
+                                <div class="p-3.5 bg-indigo-50 rounded-xl border border-indigo-200">
+                                    <div class="font-bold text-indigo-900 mb-1">Нахождение ЧИСЛА по его доле:</div>
+                                    <p class="text-slate-700 mb-1">Чтобы найти число по его доле, нужно величину доли <strong>умножить</strong> на количество долей.</p>
+                                    <div class="font-mono text-xs bg-white p-2 rounded">1/4 отрезка равна 8 см. Весь отрезок:<br>8 · 4 = <strong>32 см</strong></div>
+                                </div>
+                            </div>
+                        `
+                    }
+                ]
+            }
+        };
+
+        // Данные для пошаговых разборов («Фиксы»)
+        const FIXES_DATA = [
+            {
+                id: "fix1",
+                title: "Как безошибочно читать и записывать многозначные числа",
+                tag: "Нумерация • с. 24",
+                steps: [
+                    "Разбей число справа налево на группы по 3 цифры (классы): единицы, тысячи, миллионы, миллиарды. Например: <code>30700405</code> → <code>30 | 700 | 405</code>.",
+                    "Прочитай число в каждом классе слева направо и добавь название класса: «30 миллионов 700 тысяч 405».",
+                    "Если в каком-то классе стоят три нуля (<code>000</code>), название этого класса не произносим! Например: <code>5 000 012</code> — «пять миллионов двенадцать».",
+                    "При записи числа на слух оставляй 3 места для каждого класса. Если разряд не назвали — ставь <code>0</code>."
+                ]
+            },
+            {
+                id: "fix2",
+                title: "Как не ошибиться при переводе единиц площади",
+                tag: "Величины • с. 39–41",
+                steps: [
+                    "Вспомни обычную линейную меру: <code>1 м = 10 дм</code>.",
+                    "Так как площадь — это квадрат (длина × ширина), возведи 10 в квадрат: <code>10 · 10 = 100</code>. Значит, <code>1 м² = 100 дм²</code>.",
+                    "Точно так же: <code>1 дм = 10 см</code> → <code>1 дм² = 100 см²</code>; <code>1 см = 10 мм</code> → <code>1 см² = 100 мм²</code>.",
+                    "Исключения: <code>1 а (сотка) = 100 м²</code>, <code>1 га = 10 000 м²</code>, <code>1 км² = 1 000 000 м²</code>."
+                ]
+            },
+            {
+                id: "fix3",
+                title: "Секрет деления в столбик с нулями в частном",
+                tag: "Деление • с. 85–87",
+                steps: [
+                    "Определи <strong>количество цифр в частном</strong> ещё до начала вычислений! Выдели первое неполное делимое (оно даст 1-ю цифру), а каждая следующая цифра делимого даст ещё по 1 цифре в частном.",
+                    "Например, <code>16 240 : 4</code>. Первое неполное делимое <code>16</code> (тысяч) + ещё 3 цифры (2, 4, 0) = в ответе обязательно будет <strong>4 цифры</strong> (точки: <code>• • • •</code>).",
+                    "Делим: 16 : 4 = 4. Сносим <code>2</code>. 2 меньше 4! Ставим в частное <code>0</code> и сносим следующую цифру <code>4</code> → получаем 24 : 4 = 6.",
+                    "Последний ноль из делимого переносим в частное. Итог: <code>4 060</code> (ровно 4 цифры, как мы и предсказали!)."
+                ]
+            },
+            {
+                id: "fix4",
+                title: "Как не путать «долю от числа» и «число по доле»",
+                tag: "Доли • с. 92–95",
+                steps: [
+                    "Задай себе вопрос: <strong>«Что мы ищем — маленькую часть или всё целое?»</strong>",
+                    "Если ищем <strong>часть (долю)</strong> от целого — результат должен быть <strong>меньше</strong>, значит нужно <strong>ДЕЛИТЬ</strong> (например: 1/3 от 24 кг → 24 : 3 = 8 кг).",
+                    "Если известно значение маленькой доли, а найти нужно <strong>всё целое число</strong> — результат должен быть <strong>больше</strong>, значит нужно <strong>УМНОЖАТЬ</strong> (например: 1/3 дыни весит 2 кг, вся дыня → 2 · 3 = 6 кг)."
+                ]
+            }
+        ];
+
+        // Вопросы для итогового теста «Проверим себя» (по страницам 58-59, 74-75, 96-97)
+        const TEST_QUESTIONS = [
+            {
+                q: "1. Как записать цифрами число: сто пять тысяч двадцать восемь?",
+                options: ["105 280", "105 028", "15 028", "100 528"],
+                correct: 1,
+                explanation: "В классе тысяч — 105, в классе единиц — 028 (так как сотен нет). Получаем 105 028."
+            },
+            {
+                q: "2. Сколько всего сотен в числе 48 650?",
+                options: ["6", "48", "486", "4 865"],
+                correct: 2,
+                explanation: "Чтобы узнать, сколько всего сотен в числе, нужно закрыть две последние цифры (единицы и десятки). Остаётся 486."
+            },
+            {
+                q: "3. Вырази 5 т 40 кг в килограммах:",
+                options: ["540 кг", "5 400 кг", "5 040 кг", "50 040 кг"],
+                correct: 2,
+                explanation: "1 т = 1 000 кг. Значит, 5 т = 5 000 кг. Прибавляем 40 кг: 5 000 + 40 = 5 040 кг."
+            },
+            {
+                q: "4. Чему равна площадь прямоугольника со сторонами 12 см и 5 см?",
+                options: ["34 см²", "60 см²", "17 см²", "60 см"],
+                correct: 1,
+                explanation: "Площадь S = a · b = 12 · 5 = 60 см². Обрати внимание на квадратные сантиметры!"
+            },
+            {
+                q: "5. Укажи верное значение выражения: 360 : (60 - 54) · 2",
+                options: ["30", "120", "12", "60"],
+                correct: 1,
+                explanation: "1) В скобках: 60 - 54 = 6. 2) Деление: 360 : 6 = 60. 3) Умножение: 60 · 2 = 120."
+            },
+            {
+                q: "6. Вычисли: 40 000 - 15 432",
+                options: ["24 568", "25 568", "24 678", "34 568"],
+                correct: 0,
+                explanation: "При вычитании из круглого числа занимаем десяток из разряда десятков тысяч: 40 000 - 15 432 = 24 568."
+            },
+            {
+                q: "7. Чему равна 1/6 часть от 3 часов (в минутах)?",
+                options: ["20 мин", "30 мин", "18 мин", "40 мин"],
+                correct: 1,
+                explanation: "В 1 часе 60 минут. В 3 часах: 3 · 60 = 180 минут. Находим 1/6 долю: 180 : 6 = 30 минут."
+            },
+            {
+                q: "8. Найди частное чисел 28 042 и 7:",
+                options: ["46", "406", "4 006", "4 060"],
+                correct: 2,
+                explanation: "28 тыс. : 7 = 4 тыс.; 0 сот. : 7 = 0; 4 дес. не делится на 7 → пишем 0; 42 : 7 = 6. Ответ: 4 006."
+            }
+        ];
+
+        // ==========================================
+        // НАВИГАЦИЯ И РЕНДЕРИНГ СТРАНИЦ
+        // ==========================================
+
+        let currentRoute = 'sec1';
+        let activeTrainerTab = 'order';
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function navigateTo(route, subTab = null) {
+            currentRoute = route;
+            if (subTab) activeTrainerTab = subTab;
+
+            // Обновление активного класса в боковом меню
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-700', 'hover:bg-slate-100');
+            });
+            const activeBtn = document.getElementById('nav-' + route);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-700', 'hover:bg-slate-100');
+                activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+            }
+
+            // Закрытие мобильного меню
+            closeMobileSidebar();
+
+            // Рендеринг контента
+            const main = document.getElementById('main-content');
+            main.innerHTML = '';
+
+            if (SECTIONS_DATA[route]) {
+                renderSection(SECTIONS_DATA[route], route);
+            } else if (route === 'fixes') {
+                renderFixes();
+            } else if (route === 'memo') {
+                renderMemo();
+            } else if (route === 'trainers') {
+                renderTrainers();
+            } else if (route === 'test') {
+                renderTest();
+            }
+
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Рендер теоретического раздела
+        function renderSection(data, routeKey) {
+            const sectionKeys = ['sec1', 'sec2', 'sec3', 'sec4', 'sec5'];
+            const idx = sectionKeys.indexOf(routeKey);
+            const nextKey = idx < sectionKeys.length - 1 ? sectionKeys[idx + 1] : 'trainers';
+            const nextLabel = idx < sectionKeys.length - 1 ? `Следующий раздел →` : `Перейти к тренажёрам →`;
+
+            let html = `
+                <div class="animate-fade-in max-w-4xl mx-auto">
+                    <div class="mb-6">
+                        <span class="inline-block bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full mb-2">${data.badge}</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${data.title}</h2>
+                        <p class="text-slate-600 mt-1 text-sm sm:text-base">${data.subtitle}</p>
+                    </div>
+
+                    <div class="space-y-5">
+            `;
+
+            data.cards.forEach(card => {
+                html += `
+                    <div class="paper-card rounded-2xl p-5 sm:p-6">
+                        <div class="flex items-center space-x-2.5 mb-3 pb-2 border-b border-slate-100">
+                            <div class="p-2 rounded-xl bg-${card.color}-100 text-${card.color}-700">
+                                <i data-lucide="${card.icon}" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800">${card.title}</h3>
+                        </div>
+                        <div class="leading-relaxed">
+                            ${card.content}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                    </div>
+                    <div class="mt-8 flex flex-wrap justify-between items-center gap-3">
+                        <button onclick="navigateTo('memo')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition">
+                            Открыть памятки
+                        </button>
+                        <button onclick="navigateTo('${nextKey}')" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow transition">
+                            ${nextLabel}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('main-content').innerHTML = html;
+        }
+
+        // Рендер пошаговых разборов («Фиксы»)
+        function renderFixes() {
+            let html = `
+                <div class="animate-fade-in max-w-4xl mx-auto">
+                    <div class="mb-6">
+                        <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-2">Помощник ученика</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Пошаговые алгоритмы и разборы («Фиксы»)</h2>
+                        <p class="text-slate-600 mt-1">Простые инструкции для самых сложных тем 1-й части учебника.</p>
+                    </div>
+                    <div class="space-y-5">
+            `;
+
+            FIXES_DATA.forEach((fix, index) => {
+                html += `
+                    <div class="paper-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-amber-400">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="text-lg font-bold text-slate-900">${index + 1}. ${fix.title}</h3>
+                            <span class="text-xs font-semibold bg-amber-50 text-amber-800 px-2.5 py-1 rounded-lg border border-amber-200">${fix.tag}</span>
+                        </div>
+                        <div class="space-y-2.5 mt-3">
+                `;
+                fix.steps.forEach((step, sIdx) => {
+                    html += `
+                        <div class="flex items-start gap-3 text-sm sm:text-base text-slate-700 bg-slate-50/80 p-3 rounded-xl">
+                            <span class="bg-amber-400 text-slate-950 font-bold w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 mt-0.5">Шаг ${sIdx + 1}</span>
+                            <div>${step}</div>
+                        </div>
+                    `;
+                });
+                html += `</div></div>`;
+            });
+
+            html += `</div></div>`;
+            document.getElementById('main-content').innerHTML = html;
+        }
+
+        // Рендер Справочного материала (Памятки)
+        function renderMemo() {
+            const html = `
+                <div class="animate-fade-in max-w-4xl mx-auto">
+                    <div class="mb-6">
+                        <span class="inline-block bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full mb-2">Шпаргалка отличника</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Справочный материал (Памятки)</h2>
+                        <p class="text-slate-600 mt-1">Все главные формулы, таблицы и правила на одной странице.</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <!-- Связь компонентов -->
+                        <div class="paper-card rounded-2xl p-5">
+                            <h3 class="font-bold text-lg text-indigo-900 mb-3 flex items-center gap-2">
+                                <i data-lucide="link" class="w-5 h-5 text-indigo-600"></i> Связь компонентов действий
+                            </h3>
+                            <div class="space-y-3 text-sm">
+                                <div class="p-3 bg-blue-50 rounded-xl">
+                                    <div class="font-bold text-blue-900">Сложение: a + b = c</div>
+                                    <div class="text-slate-700">a = c - b &nbsp;|&nbsp; b = c - a</div>
+                                </div>
+                                <div class="p-3 bg-rose-50 rounded-xl">
+                                    <div class="font-bold text-rose-900">Вычитание: a - b = c</div>
+                                    <div class="text-slate-700">Уменьшаемое: a = c + b<br>Вычитаемое: b = a - c</div>
+                                </div>
+                                <div class="p-3 bg-emerald-50 rounded-xl">
+                                    <div class="font-bold text-emerald-900">Умножение: a · b = c</div>
+                                    <div class="text-slate-700">a = c : b &nbsp;|&nbsp; b = c : a</div>
+                                </div>
+                                <div class="p-3 bg-amber-50 rounded-xl">
+                                    <div class="font-bold text-amber-900">Деление: a : b = c</div>
+                                    <div class="text-slate-700">Делимое: a = c · b<br>Делитель: b = a : c</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Геометрические фигуры и формулы -->
+                        <div class="paper-card rounded-2xl p-5">
+                            <h3 class="font-bold text-lg text-emerald-900 mb-3 flex items-center gap-2">
+                                <i data-lucide="shapes" class="w-5 h-5 text-emerald-600"></i> Периметр (P) и Площадь (S)
+                            </h3>
+                            <div class="space-y-3 text-sm">
+                                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+                                    <div>
+                                        <div class="font-bold text-slate-900 text-base">Прямоугольник</div>
+                                        <div class="text-slate-600 mt-1">Стороны <strong>a</strong> и <strong>b</strong></div>
+                                        <div class="font-mono mt-1.5 text-blue-700 font-bold">P = (a + b) · 2</div>
+                                        <div class="font-mono text-emerald-700 font-bold">S = a · b</div>
+                                    </div>
+                                    <svg width="80" height="54" viewBox="0 0 80 54" class="shrink-0">
+                                        <rect x="6" y="6" width="68" height="42" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+                                        <text x="40" y="22" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">a</text>
+                                        <text x="16" y="31" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">b</text>
+                                    </svg>
+                                </div>
+
+                                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+                                    <div>
+                                        <div class="font-bold text-slate-900 text-base">Квадрат</div>
+                                        <div class="text-slate-600 mt-1">Все стороны равны <strong>a</strong></div>
+                                        <div class="font-mono mt-1.5 text-blue-700 font-bold">P = a · 4</div>
+                                        <div class="font-mono text-emerald-700 font-bold">S = a · a</div>
+                                    </div>
+                                    <svg width="64" height="64" viewBox="0 0 64 64" class="shrink-0">
+                                        <rect x="8" y="8" width="48" height="48" rx="3" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+                                        <text x="32" y="36" font-size="12" text-anchor="middle" fill="#065f46" font-weight="bold">a</text>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Свойства 0 и 1 -->
+                        <div class="paper-card rounded-2xl p-5 md:col-span-2">
+                            <h3 class="font-bold text-lg text-slate-900 mb-3 flex items-center gap-2">
+                                <i data-lucide="shield-check" class="w-5 h-5 text-blue-600"></i> Особые случаи действий с 0 и 1
+                            </h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-center text-sm">
+                                <div class="p-3 bg-blue-50 rounded-xl border border-blue-100">a + 0 = a<br>a - 0 = a</div>
+                                <div class="p-3 bg-blue-50 rounded-xl border border-blue-100">a - a = 0<br>a : a = 1 (a≠0)</div>
+                                <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100">a · 1 = a<br>a : 1 = a</div>
+                                <div class="p-3 bg-rose-50 rounded-xl border border-rose-200 text-rose-900 font-bold">a · 0 = 0<br>0 : a = 0<br><span class="text-xs underline">На 0 делить нельзя!</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        }
+
+        // ==========================================
+        // ИНТЕРАКТИВНЫЕ ТРЕНАЖЁРЫ И МИНИ-ИГРЫ
+        // ==========================================
+
+        function renderTrainers() {
+            const html = `
+                <div class="animate-fade-in max-w-4xl mx-auto">
+                    <div class="mb-5">
+                        <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mb-2">Интерактивная практика</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Тренажёры и мини-игры по учебнику</h2>
+                        <p class="text-slate-600 mt-1 text-sm">Выбери нужный тренажёр, решай примеры и получай мгновенную проверку!</p>
+                    </div>
+
+                    <!-- Вкладки тренажёров -->
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <button onclick="switchTrainer('order')" id="tab-order" class="trainer-tab px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                            <i data-lucide="list-ordered" class="w-4 h-4"></i> Порядок действий
+                        </button>
+                        <button onclick="switchTrainer('units')" id="tab-units" class="trainer-tab px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Перевод величин
+                        </button>
+                        <button onclick="switchTrainer('machine')" id="tab-machine" class="trainer-tab px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                            <i data-lucide="cpu" class="w-4 h-4"></i> Вычислительная машина (с. 31, 71)
+                        </button>
+                        <button onclick="switchTrainer('paletka')" id="tab-paletka" class="trainer-tab px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                            <i data-lucide="grid" class="w-4 h-4"></i> Интерактивная палетка (с. 43)
+                        </button>
+                    </div>
+
+                    <div id="trainer-workspace"></div>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+            switchTrainer(activeTrainerTab);
+        }
+
+        function switchTrainer(tab) {
+            activeTrainerTab = tab;
+            document.querySelectorAll('.trainer-tab').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'shadow');
+                btn.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200', 'hover:bg-slate-50');
+            });
+            const active = document.getElementById('tab-' + tab);
+            if (active) {
+                active.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200', 'hover:bg-slate-50');
+                active.classList.add('bg-emerald-600', 'text-white', 'shadow');
+            }
+
+            if (tab === 'order') initOrderTrainer();
+            else if (tab === 'units') initUnitsTrainer();
+            else if (tab === 'machine') initMachineTrainer();
+            else if (tab === 'paletka') initPaletkaTrainer();
+
+            lucide.createIcons();
+        }
+
+        // --- ТРЕНАЖЁР 1: ПОРЯДОК ДЕЙСТВИЙ ---
+        let currentOrderTask = null;
+        let orderScore = 0;
+
+        const ORDER_TASKS = [
+            { expr: "720 : (36 - 27) + 15 · 4", ans: 140, hint: "1) 36 - 27 = 9; 2) 720 : 9 = 80; 3) 15 · 4 = 60; 4) 80 + 60 = 140" },
+            { expr: "540 - 240 : 6 + 38", ans: 538, hint: "1) 240 : 6 = 40; 2) 540 - 40 = 500; 3) 500 + 38 = 538" },
+            { expr: "(420 + 180) : 100 · 25", ans: 150, hint: "1) 420 + 180 = 600; 2) 600 : 100 = 6; 3) 6 · 25 = 150" },
+            { expr: "900 - (140 + 60) · 3", ans: 300, hint: "1) 140 + 60 = 200; 2) 200 · 3 = 600; 3) 900 - 600 = 300" },
+            { expr: "810 : 9 + 45 · 2 - 50", ans: 130, hint: "1) 810 : 9 = 90; 2) 45 · 2 = 90; 3) 90 + 90 = 180; 4) 180 - 50 = 130" },
+            { expr: "640 : (80 : 10) · 5", ans: 400, hint: "1) 80 : 10 = 8; 2) 640 : 8 = 80; 3) 80 · 5 = 400" }
+        ];
+
+        function initOrderTrainer() {
+            currentOrderTask = ORDER_TASKS[Math.floor(Math.random() * ORDER_TASKS.length)];
+            document.getElementById('trainer-workspace').innerHTML = `
+                <div class="paper-card rounded-2xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-lg text-slate-900">Тренажёр «Порядок действий»</h3>
+                        <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full text-xs">Решено верно: <span id="order-score">${orderScore}</span></span>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4">Вычисли значение выражения по действиям и впиши ответ в окошко:</p>
+                    
+                    <div class="bg-blue-50/80 border-2 border-blue-200 rounded-2xl p-6 text-center mb-5">
+                        <div class="font-mono text-2xl sm:text-3xl font-bold text-blue-950 tracking-wide">${currentOrderTask.expr} = ?</div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <input type="number" id="order-input" placeholder="Введи ответ..." class="w-full sm:w-48 px-4 py-3 text-lg font-mono font-bold text-center border-2 border-slate-300 rounded-xl focus:border-blue-500 focus:outline-none">
+                        <button onclick="checkOrderAnswer()" class="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow transition">Проверить</button>
+                        <button onclick="initOrderTrainer()" class="w-full sm:w-auto px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition">Другой пример</button>
+                    </div>
+
+                    <div id="order-feedback" class="mt-4 hidden p-4 rounded-xl text-sm"></div>
+                </div>
+            `;
+        }
+
+        function checkOrderAnswer() {
+            const val = parseInt(document.getElementById('order-input').value, 10);
+            const fb = document.getElementById('order-feedback');
+            if (isNaN(val)) {
+                showToast("Введи число в поле ответа!");
+                return;
+            }
+            fb.classList.remove('hidden');
+            if (val === currentOrderTask.ans) {
+                orderScore++;
+                document.getElementById('order-score').textContent = orderScore;
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-900";
+                fb.innerHTML = `<strong>Отлично! Всё верно!</strong><br><span class="text-xs font-mono">${currentOrderTask.hint}</span>`;
+            } else {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-rose-50 border border-rose-200 text-rose-900";
+                fb.innerHTML = `<strong>Не совсем так.</strong> Проверь порядок действий:<br><span class="text-xs font-mono">${currentOrderTask.hint}</span>`;
+            }
+        }
+
+        // --- ТРЕНАЖЁР 2: ПЕРЕВОД ВЕЛИЧИН ---
+        let currentUnitTask = null;
+        let unitsScore = 0;
+
+        const UNIT_TASKS = [
+            { q: "4 км 080 м = ... м", ans: 4080, tip: "В 1 км = 1 000 м. 4 · 1 000 + 80 = 4 080 м." },
+            { q: "6 т 5 ц = ... кг", ans: 6500, tip: "1 т = 1 000 кг, 1 ц = 100 кг. 6 000 + 500 = 6 500 кг." },
+            { q: "7 м² = ... дм²", ans: 700, tip: "В 1 м² = 100 дм². 7 · 100 = 700 дм²." },
+            { q: "3 ч 25 мин = ... мин", ans: 205, tip: "В 1 часе 60 минут. 3 · 60 + 25 = 180 + 25 = 205 мин." },
+            { q: "12 дм² = ... см²", ans: 1200, tip: "В 1 дм² = 100 см². 12 · 100 = 1 200 см²." },
+            { q: "5 сут. 10 ч = ... ч", ans: 130, tip: "В 1 сутках 24 часа. 5 · 24 + 10 = 120 + 10 = 130 ч." },
+            { q: "9 ц 04 кг = ... кг", ans: 904, tip: "В 1 ц = 100 кг. 9 · 100 + 4 = 904 кг." },
+            { q: "3 га = ... м²", ans: 30000, tip: "1 га = 10 000 м². 3 · 10 000 = 30 000 м²." }
+        ];
+
+        function initUnitsTrainer() {
+            currentUnitTask = UNIT_TASKS[Math.floor(Math.random() * UNIT_TASKS.length)];
+            document.getElementById('trainer-workspace').innerHTML = `
+                <div class="paper-card rounded-2xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-lg text-slate-900">Тренажёр «Перевод величин»</h3>
+                        <span class="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full text-xs">Решено верно: <span id="units-score">${unitsScore}</span></span>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4">Вырази величину в указанных единицах измерения:</p>
+
+                    <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-6 text-center mb-5">
+                        <div class="font-mono text-2xl sm:text-3xl font-bold text-amber-950">${currentUnitTask.q}</div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <input type="number" id="unit-input" placeholder="Введи число..." class="w-full sm:w-48 px-4 py-3 text-lg font-mono font-bold text-center border-2 border-slate-300 rounded-xl focus:border-amber-500 focus:outline-none">
+                        <button onclick="checkUnitAnswer()" class="w-full sm:w-auto px-6 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl shadow transition">Проверить</button>
+                        <button onclick="initUnitsTrainer()" class="w-full sm:w-auto px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition">Следующая</button>
+                    </div>
+
+                    <div id="unit-feedback" class="mt-4 hidden p-4 rounded-xl text-sm"></div>
+                </div>
+            `;
+        }
+
+        function checkUnitAnswer() {
+            const val = parseInt(document.getElementById('unit-input').value, 10);
+            const fb = document.getElementById('unit-feedback');
+            if (isNaN(val)) {
+                showToast("Введи число!");
+                return;
+            }
+            fb.classList.remove('hidden');
+            if (val === currentUnitTask.ans) {
+                unitsScore++;
+                document.getElementById('units-score').textContent = unitsScore;
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-900";
+                fb.innerHTML = `<strong>Правильно! Молодец!</strong> ${currentUnitTask.tip}`;
+            } else {
+                fb.className = "mt-4 p-4 rounded-xl text-sm bg-rose-50 border border-rose-200 text-rose-900";
+                fb.innerHTML = `<strong>Ошибка!</strong> Подсказка: ${currentUnitTask.tip}`;
+            }
+        }
+
+        // --- ТРЕНАЖЁР 3: ВЫЧИСЛИТЕЛЬНАЯ МАШИНА (с. 31, 71) ---
+        let machineSecretIn = 24;
+
+        function initMachineTrainer() {
+            machineSecretIn = (Math.floor(Math.random() * 15) + 5) * 2; // чётное число от 10 до 38
+            const step1 = machineSecretIn * 5;
+            const step2 = step1 + 40;
+            const targetOut = step2 / 2;
+
+            document.getElementById('trainer-workspace').innerHTML = `
+                <div class="paper-card rounded-2xl p-6">
+                    <div class="mb-4">
+                        <span class="text-xs font-bold bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-md">Странички для любознательных • с. 31 и 71</span>
+                        <h3 class="font-bold text-xl text-slate-900 mt-1">Вычислительная машина</h3>
+                        <p class="text-sm text-slate-600">Машина получает число, выполняет с ним команды по цепочке и выдаёт результат.</p>
+                    </div>
+
+                    <!-- Блок-схема машины -->
+                    <div class="bg-slate-900 text-white p-5 rounded-2xl my-4 overflow-x-auto">
+                        <div class="flex flex-col md:flex-row items-center justify-between gap-3 min-w-[540px]">
+                            <div class="bg-blue-600 px-4 py-3 rounded-xl text-center w-28">
+                                <div class="text-[10px] uppercase tracking-wider text-blue-200">Вход (x)</div>
+                                <div id="m-val-in" class="font-mono text-xl font-bold">12</div>
+                            </div>
+                            <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400"></i>
+                            <div class="bg-slate-800 border border-slate-700 px-4 py-3 rounded-xl text-center">
+                                <div class="text-xs text-amber-400 font-bold">Команда 1</div>
+                                <div class="font-mono text-base">· 5</div>
+                                <div id="m-step-1" class="text-xs text-slate-400 mt-1">= 60</div>
+                            </div>
+                            <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400"></i>
+                            <div class="bg-slate-800 border border-slate-700 px-4 py-3 rounded-xl text-center">
+                                <div class="text-xs text-amber-400 font-bold">Команда 2</div>
+                                <div class="font-mono text-base">+ 40</div>
+                                <div id="m-step-2" class="text-xs text-slate-400 mt-1">= 100</div>
+                            </div>
+                            <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400"></i>
+                            <div class="bg-slate-800 border border-slate-700 px-4 py-3 rounded-xl text-center">
+                                <div class="text-xs text-amber-400 font-bold">Команда 3</div>
+                                <div class="font-mono text-base">: 2</div>
+                                <div id="m-step-3" class="text-xs text-slate-400 mt-1">= 50</div>
+                            </div>
+                            <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400"></i>
+                            <div class="bg-emerald-600 px-4 py-3 rounded-xl text-center w-28">
+                                <div class="text-[10px] uppercase tracking-wider text-emerald-200">Выход</div>
+                                <div id="m-val-out" class="font-mono text-xl font-bold">50</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Режим 1: Запустить своё число -->
+                    <div class="grid md:grid-cols-2 gap-4 mt-5">
+                        <div class="p-4 bg-blue-50/70 rounded-xl border border-blue-200">
+                            <h4 class="font-bold text-blue-950 text-sm mb-2">1. Проверь работу машины:</h4>
+                            <div class="flex gap-2">
+                                <input type="number" id="machine-custom-in" value="12" class="w-full px-3 py-2 rounded-lg border border-blue-300 font-mono font-bold text-center">
+                                <button onclick="runMachineSimulation()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-sm shrink-0">Запустить</button>
+                            </div>
+                        </div>
+
+                        <!-- Режим 2: Обратный ход (задача из учебника) -->
+                        <div class="p-4 bg-amber-50/80 rounded-xl border border-amber-200">
+                            <h4 class="font-bold text-amber-950 text-sm mb-1">2. Загадка машины (Обратный ход):</h4>
+                            <p class="text-xs text-slate-700 mb-2">На выходе получилось число <strong class="text-base font-mono text-rose-600">${targetOut}</strong>. Какое число подали на вход?</p>
+                            <div class="flex gap-2">
+                                <input type="number" id="machine-guess-in" placeholder="Вход = ?" class="w-full px-3 py-2 rounded-lg border border-amber-300 font-mono font-bold text-center">
+                                <button onclick="checkMachineGuess(${targetOut})" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-lg text-sm shrink-0">Угадать</button>
+                            </div>
+                            <div id="machine-guess-fb" class="text-xs mt-2 font-medium hidden"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function runMachineSimulation() {
+            const x = parseFloat(document.getElementById('machine-custom-in').value);
+            if (isNaN(x)) { showToast("Введи число для запуска!"); return; }
+            const s1 = x * 5;
+            const s2 = s1 + 40;
+            const s3 = s2 / 2;
+            document.getElementById('m-val-in').textContent = x;
+            document.getElementById('m-step-1').textContent = `= ${s1}`;
+            document.getElementById('m-step-2').textContent = `= ${s2}`;
+            document.getElementById('m-step-3').textContent = `= ${s3}`;
+            document.getElementById('m-val-out').textContent = s3;
+        }
+
+        function checkMachineGuess(targetOut) {
+            const guess = parseFloat(document.getElementById('machine-guess-in').value);
+            const fb = document.getElementById('machine-guess-fb');
+            if (isNaN(guess)) { showToast("Введи предполагаемое число!"); return; }
+            fb.classList.remove('hidden');
+            if (guess === machineSecretIn) {
+                fb.className = "text-xs mt-2 font-bold text-emerald-700";
+                fb.innerHTML = `Верно! Идём с конца: (${targetOut} · 2 - 40) : 5 = ${machineSecretIn}. <button onclick="initMachineTrainer()" class="underline ml-1">Новая загадка</button>`;
+            } else {
+                fb.className = "text-xs mt-2 font-bold text-rose-700";
+                fb.textContent = `Неверно. Подсказка: выполняй команды с конца в обратном порядке (· 2, затем - 40, затем : 5).`;
+            }
+        }
+
+        // --- ТРЕНАЖЁР 4: ИНТЕРАКТИВНАЯ ПАЛЕТКА (с. 43) ---
+        // Сетка 8x6 клеток. Зададим фигуру: 14 полных клеток (a) и 10 неполных клеток (b) -> S = 14 + 10 : 2 = 19 см²
+        const PALETKA_GRID = [
+            [0, 0, 2, 2, 2, 2, 0, 0],
+            [0, 2, 1, 1, 1, 1, 2, 0],
+            [2, 1, 1, 1, 1, 1, 1, 2],
+            [2, 1, 1, 1, 1, 1, 1, 2],
+            [0, 2, 1, 1, 1, 1, 2, 0],
+            [0, 0, 2, 2, 2, 2, 0, 0]
+        ];
+        // Подсчитаем точные a и b из массива:
+        // Полных (1): 4 + 6 + 6 + 4 = 20; Неполных (2): 4 + 2 + 2 + 2 + 2 + 4 = 16 -> S = 20 + 16 : 2 = 28 см²
+        let paletkaMarks = Array.from({ length: 6 }, () => Array(8).fill(0)); // 0-пусто, 1-полная(зелёный), 2-неполная(жёлтый)
+
+        function initPaletkaTrainer() {
+            paletkaMarks = Array.from({ length: 6 }, () => Array(8).fill(0));
+            document.getElementById('trainer-workspace').innerHTML = `
+                <div class="paper-card rounded-2xl p-6">
+                    <div class="mb-4">
+                        <span class="text-xs font-bold bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-md">Учебник • с. 43–44</span>
+                        <h3 class="font-bold text-xl text-slate-900 mt-1">Измерение площади с помощью палетки</h3>
+                        <p class="text-sm text-slate-600">Нажимай на клетки поверх фигуры, чтобы разметить их: <strong>1 нажатие</strong> — полная клетка (зелёная), <strong>2 нажатия</strong> — неполная клетка (жёлтая), <strong>3 нажатия</strong> — сбросить.</p>
+                    </div>
+
+                    <div class="grid lg:grid-cols-2 gap-6 items-center">
+                        <!-- Визуальная сетка палетки -->
+                        <div class="flex flex-col items-center">
+                            <div class="relative bg-white border-2 border-slate-400 rounded-lg overflow-hidden shadow-inner select-none" style="width: 320px; height: 240px;">
+                                <!-- SVG фигуры под сеткой -->
+                                <svg viewBox="0 0 320 240" class="absolute inset-0 w-full h-full pointer-events-none">
+                                    <ellipse cx="160" cy="120" rx="142" ry="102" fill="#93c5fd" fill-opacity="0.55" stroke="#2563eb" stroke-width="3"/>
+                                </svg>
+                                <!-- Интерактивная сетка 8x6 (каждая клетка 40x40px = 1 см²) -->
+                                <div id="paletka-cells" class="absolute inset-0 grid grid-cols-8 grid-rows-6"></div>
+                            </div>
+                            <div class="flex items-center gap-4 mt-3 text-xs text-slate-600">
+                                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-400 inline-block"></span> Полные (a)</span>
+                                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-300 inline-block"></span> Неполные (b)</span>
+                                <button onclick="autoFillPaletka()" class="text-blue-600 hover:underline font-semibold">Разметить автоматически</button>
+                            </div>
+                        </div>
+
+                        <!-- Калькулятор по формуле учебника -->
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3">
+                            <div class="font-bold text-slate-900">Формула из учебника (с. 43):</div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 font-mono text-center text-lg font-bold text-indigo-900">
+                                S ≈ a + b : 2
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 text-sm">
+                                <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+                                    <div class="text-xs text-emerald-800">Полных клеток (a):</div>
+                                    <div id="paletka-a" class="font-mono text-xl font-bold text-emerald-950">0</div>
+                                </div>
+                                <div class="p-3 bg-amber-50 rounded-xl border border-amber-200">
+                                    <div class="text-xs text-amber-800">Неполных клеток (b):</div>
+                                    <div id="paletka-b" class="font-mono text-xl font-bold text-amber-950">0</div>
+                                </div>
+                            </div>
+                            <div class="p-3.5 bg-indigo-600 text-white rounded-xl text-center">
+                                <div class="text-xs text-indigo-200">Приближённая площадь фигуры:</div>
+                                <div id="paletka-res" class="font-mono text-xl font-bold mt-0.5">S ≈ 0 + 0 : 2 = 0 см²</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            renderPaletkaGrid();
+        }
+
+        function renderPaletkaGrid() {
+            const container = document.getElementById('paletka-cells');
+            container.innerHTML = '';
+            let countA = 0;
+            let countB = 0;
+
+            for (let r = 0; r < 6; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const state = paletkaMarks[r][c];
+                    if (state === 1) countA++;
+                    if (state === 2) countB++;
+
+                    const cell = document.createElement('div');
+                    let bgClass = 'hover:bg-slate-200/40';
+                    let label = '';
+                    if (state === 1) { bgClass = 'bg-emerald-400/60'; label = '1'; }
+                    if (state === 2) { bgClass = 'bg-amber-300/65'; label = '½'; }
+
+                    cell.className = `border border-slate-400/60 flex items-center justify-center text-xs font-bold text-slate-800 cursor-pointer transition ${bgClass}`;
+                    cell.textContent = label;
+                    cell.onclick = () => {
+                        paletkaMarks[r][c] = (paletkaMarks[r][c] + 1) % 3;
+                        renderPaletkaGrid();
+                    };
+                    container.appendChild(cell);
+                }
+            }
+
+            document.getElementById('paletka-a').textContent = countA;
+            document.getElementById('paletka-b').textContent = countB;
+            const area = countA + countB / 2;
+            document.getElementById('paletka-res').textContent = `S ≈ ${countA} + ${countB} : 2 = ${area} см²`;
+        }
+
+        function autoFillPaletka() {
+            for (let r = 0; r < 6; r++) {
+                for (let c = 0; c < 8; c++) {
+                    paletkaMarks[r][c] = PALETKA_GRID[r][c];
+                }
+            }
+            renderPaletkaGrid();
+            showToast("Клетки размечены по образцу учебника!");
+        }
+
+        // ==========================================
+        // ТЕСТ «ПРОВЕРИМ СЕБЯ» (с. 58-59, 74-75, 96-97)
+        // ==========================================
+
+        let userTestAnswers = {};
+        let testSubmitted = false;
+
+        function renderTest() {
+            let html = `
+                <div class="animate-fade-in max-w-3xl mx-auto">
+                    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="inline-block bg-rose-100 text-rose-800 text-xs font-bold px-3 py-1 rounded-full mb-2">Контроль знаний • с. 58, 74, 96</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Тест «Проверим себя»</h2>
+                            <p class="text-slate-600 mt-1 text-sm">Ответь на 8 вопросов по всем разделам 1-й части учебника и узнай свою оценку.</p>
+                        </div>
+                        ${testSubmitted ? `<button onclick="resetTest()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold rounded-xl text-sm">Пройти заново</button>` : ''}
+                    </div>
+
+                    <div id="test-result-banner" class="hidden mb-6 p-5 rounded-2xl border-2"></div>
+
+                    <div class="space-y-5">
+            `;
+
+            TEST_QUESTIONS.forEach((item, qIdx) => {
+                html += `
+                    <div class="paper-card rounded-2xl p-5">
+                        <div class="font-bold text-base sm:text-lg text-slate-900 mb-3">${item.q}</div>
+                        <div class="grid sm:grid-cols-2 gap-2.5">
+                `;
+
+                item.options.forEach((opt, oIdx) => {
+                    const isSelected = userTestAnswers[qIdx] === oIdx;
+                    let btnStyle = isSelected 
+                        ? 'bg-blue-600 text-white border-blue-600 font-bold' 
+                        : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200';
+
+                    if (testSubmitted) {
+                        if (oIdx === item.correct) {
+                            btnStyle = 'bg-emerald-600 text-white border-emerald-600 font-bold';
+                        } else if (isSelected && oIdx !== item.correct) {
+                            btnStyle = 'bg-rose-600 text-white border-rose-600 font-bold';
+                        } else {
+                            btnStyle = 'bg-slate-50 text-slate-400 border-slate-200';
+                        }
+                    }
+
+                    html += `
+                        <button ${testSubmitted ? 'disabled' : `onclick="selectTestOption(${qIdx}, ${oIdx})"`} class="text-left px-4 py-3 rounded-xl border-2 text-sm sm:text-base transition ${btnStyle}">
+                            ${opt}
+                        </button>
+                    `;
+                });
+
+                html += `</div>`;
+
+                if (testSubmitted) {
+                    const isRight = userTestAnswers[qIdx] === item.correct;
+                    html += `
+                        <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm ${isRight ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
+                            <strong>${isRight ? '✓ Верно!' : '✗ Ошибка.'}</strong> ${item.explanation}
+                        </div>
+                    `;
+                }
+
+                html += `</div>`;
+            });
+
+            if (!testSubmitted) {
+                html += `
+                    <div class="text-center pt-2 pb-8">
+                        <button onclick="submitTest()" class="px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-lg text-base transition">
+                            Завершить тест и проверить ответы
+                        </button>
+                    </div>
+                `;
+            }
+
+            html += `</div></div>`;
+            document.getElementById('main-content').innerHTML = html;
+
+            if (testSubmitted) showTestBanner();
+        }
+
+        function selectTestOption(qIdx, oIdx) {
+            userTestAnswers[qIdx] = oIdx;
+            renderTest();
+        }
+
+        function submitTest() {
+            if (Object.keys(userTestAnswers).length < TEST_QUESTIONS.length) {
+                showToast("Ответь на все 8 вопросов перед проверкой!");
+                return;
+            }
+            testSubmitted = true;
+            renderTest();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showTestBanner() {
+            let score = 0;
+            TEST_QUESTIONS.forEach((item, idx) => {
+                if (userTestAnswers[idx] === item.correct) score++;
+            });
+
+            let grade = 2;
+            let comment = "Нужно ещё повторить правила из справочника!";
+            let bannerClass = "bg-rose-50 border-rose-300 text-rose-950";
+
+            if (score >= 7) {
+                grade = 5;
+                comment = "Великолепно! Ты отлично знаешь материал 1-й части учебника!";
+                bannerClass = "bg-emerald-50 border-emerald-300 text-emerald-950";
+            } else if (score >= 5) {
+                grade = 4;
+                comment = "Хороший результат! Посмотри разбор ошибок ниже.";
+                bannerClass = "bg-blue-50 border-blue-300 text-blue-950";
+            } else if (score >= 4) {
+                grade = 3;
+                comment = "Неплохо, но стоит потренироваться на тренажёрах.";
+                bannerClass = "bg-amber-50 border-amber-300 text-amber-950";
+            }
+
+            const banner = document.getElementById('test-result-banner');
+            banner.className = `mb-6 p-5 rounded-2xl border-2 ${bannerClass}`;
+            banner.classList.remove('hidden');
+            banner.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <div class="text-lg sm:text-xl font-extrabold">Твой результат: ${score} из ${TEST_QUESTIONS.length} баллов</div>
+                        <p class="text-sm mt-1">${comment}</p>
+                    </div>
+                    <div class="bg-white px-5 py-2.5 rounded-2xl shadow-sm border border-current text-center">
+                        <div class="text-xs uppercase font-bold opacity-75">Оценка</div>
+                        <div class="text-3xl font-extrabold handwritten">${grade}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function resetTest() {
+            userTestAnswers = {};
+            testSubmitted = false;
+            renderTest();
+        }
+
+        // ==========================================
+        // МОБИЛЬНОЕ МЕНЮ И ИНИЦИАЛИЗАЦИЯ
+        // ==========================================
+
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+
+        function openMobileSidebar() {
+            sidebar.classList.remove('-translate-x-full');
+            backdrop.classList.remove('hidden');
+        }
+
+        function closeMobileSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            backdrop.classList.add('hidden');
+        }
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
+        document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        window.onload = function () {
+            navigateTo('sec1');
+        };
+    </script>
+</body>
+</html>
